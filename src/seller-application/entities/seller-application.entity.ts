@@ -49,6 +49,18 @@ user!: User;
   })
   status!: ApplicationStatus;
 
+  @Column({
+  type: 'text',
+  nullable: true,
+})
+logo!: string | null;
+
+@Column({
+  type: 'text',
+  nullable: true,
+})
+coverImage!: string | null;
+
   @CreateDateColumn()
   createdAt!: Date;
 

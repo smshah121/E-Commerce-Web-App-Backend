@@ -13,8 +13,17 @@ import {
   Patch,
   Post,
   Req,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import {
+  FileFieldsInterceptor,
+ 
+} from '@nestjs/platform-express';
+
+import { memoryStorage } from 'multer';
+import { Express } from 'express';
 import { Request } from 'express';
 
 import { SellerApplicationService } from './seller-application.service';
@@ -33,16 +42,42 @@ export class SellerApplicationController {
 
   // Customer submits seller application
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.CUSTOMER)
-  @Post()
-  create(
-    @Body() dto: CreateSellerApplicationDto,
-    @Req() req: Request,
-  ) {
-    const user = req.user as any;
-    return this.sellerApplicationService.createApplication(dto, user.sub);
-  }
+@Roles(UserRole.CUSTOMER)
+@Post()
+@UseInterceptors(
+  FileFieldsInterceptor(
+    [
+      { name: 'logo', maxCount: 1 },
+      { name: 'coverImage', maxCount: 1 },
+    ],
+    {
+      storage: memoryStorage(),
+      limits: {
+        fileSize: 5 * 1024 * 1024,
+      },
+    },
+  ),
+)
+create(
+  @Body() dto: CreateSellerApplicationDto,
+  @UploadedFiles()
+  files: {
+    logo?: Express.Multer.File[];
+    coverImage?: Express.Multer.File[];
+  },
+  @Req() req: Request,
+) {
+  const user = req.user as any;
 
+  return this.sellerApplicationService.createApplication(
+    dto,
+    user.sub,
+    {
+      logo: files?.logo?.[0],
+      coverImage: files?.coverImage?.[0],
+    },
+  );
+}
   // Admin views all applications
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)

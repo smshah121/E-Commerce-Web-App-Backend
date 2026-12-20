@@ -6,6 +6,9 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import cloudinary from 'src/common/cloudinary/cloudinary.config';
+import * as streamifier from 'streamifier';
+import { Express } from 'express';
 
 import { SellerApplication } from './entities/seller-application.entity';
 import { User } from 'src/user/entities/user.entity';
@@ -24,43 +27,87 @@ export class SellerApplicationService {
     private readonly userRepo: Repository<User>,
   ) {}
 
-  // Customer submits application
-  async createApplication(
-    dto: CreateSellerApplicationDto,
-    userId: number,
-  ) {
-    const user = await this.userRepo.findOneBy({ id: userId });
-
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-
-    
-
-    const existingApplication =
-      await this.sellerApplicationRepo.findOne({
-        where: {
-          user: { id: userId },
-        },
-        relations: ['user'],
-      });
-
-    if (existingApplication) {
-      throw new BadRequestException(
-        'You have already submitted a seller application.',
-      );
-    }
-
-    const application = this.sellerApplicationRepo.create({
-      ...dto,
-      user,
-      status: ApplicationStatus.PENDING,
-    });
-
-    return this.sellerApplicationRepo.save(application);
+  private async uploadToCloudinary(
+  file: Express.Multer.File,
+  folder: string,
+): Promise<string> {
+  if (!file.mimetype.startsWith('image/')) {
+    throw new BadRequestException('Only image files are allowed');
   }
 
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      { folder },
+      (error, result) => {
+        if (error) return reject(error);
+
+        if (!result?.secure_url) {
+          return reject(new Error('Cloudinary upload failed'));
+        }
+
+        resolve(result.secure_url);
+      },
+    );
+
+    streamifier
+      .createReadStream(file.buffer)
+      .pipe(uploadStream);
+  });
+}
+
+  // Customer submits application
+ async createApplication(
+  dto: CreateSellerApplicationDto,
+  userId: number,
+  files?: {
+    logo?: Express.Multer.File;
+    coverImage?: Express.Multer.File;
+  },
+) {
+  const user = await this.userRepo.findOneBy({ id: userId });
+
+  if (!user) {
+    throw new NotFoundException('User not found');
+  }
+
+  const existingApplication =
+    await this.sellerApplicationRepo.findOne({
+      where: {
+        user: { id: userId },
+      },
+      relations: ['user'],
+    });
+
+  if (existingApplication) {
+    throw new BadRequestException(
+      'You have already submitted a seller application.',
+    );
+  }
+
+  const logoUrl = files?.logo
+    ? await this.uploadToCloudinary(
+        files.logo,
+        'seller-applications/logos',
+      )
+    : null;
+
+  const coverImageUrl = files?.coverImage
+    ? await this.uploadToCloudinary(
+        files.coverImage,
+        'seller-applications/covers',
+      )
+    : null;
+
+  const application = this.sellerApplicationRepo.create({
+    ...dto,
+    user,
+    logo: logoUrl,
+    coverImage: coverImageUrl,
+    status: ApplicationStatus.PENDING,
+  });
+
+  return this.sellerApplicationRepo.save(application);
+}
   // Admin gets all applications
   async findAllApplications() {
     return this.sellerApplicationRepo.find({

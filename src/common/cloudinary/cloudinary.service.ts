@@ -16,3 +16,7 @@ export const uploadImage = async (filePath: string): Promise<string> => {
     fs.unlinkSync(filePath);
   }
 };
+
+
+
+
