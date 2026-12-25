@@ -1,9 +1,11 @@
 /* eslint-disable prettier/prettier */
 import {
+  IsEnum,
   IsNotEmpty,
   IsString,
   MaxLength
 } from 'class-validator';
+import { BusinessType } from 'src/common/enums/business-type.enum';
 
 export class CreateSellerApplicationDto {
   @IsString()
@@ -25,4 +27,10 @@ export class CreateSellerApplicationDto {
   @IsNotEmpty()
   @MaxLength(255)
   address!: string;
+
+
+  
+  @IsNotEmpty()
+  @IsEnum(BusinessType)
+  businessType!: BusinessType;
 }

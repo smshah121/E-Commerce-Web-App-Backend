@@ -100,6 +100,7 @@ export class SellerApplicationService {
 
   const application = this.sellerApplicationRepo.create({
     ...dto,
+    businessType: dto.businessType,
     user,
     logo: logoUrl,
     coverImage: coverImageUrl,

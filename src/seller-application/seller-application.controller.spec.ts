@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { SellerApplicationController } from './seller-application.controller';
 import { SellerApplicationService } from './seller-application.service';
+import { describe, beforeEach, it } from 'node:test';
 
 describe('SellerApplicationController', () => {
   let controller: SellerApplicationController;
@@ -18,3 +19,7 @@ describe('SellerApplicationController', () => {
     expect(controller).toBeDefined();
   });
 });
+function expect(controller: SellerApplicationController) {
+  throw new Error('Function not implemented.');
+}
+

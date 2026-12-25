@@ -10,6 +10,7 @@ import { OrderItem } from 'src/order-item/entities/order-item.entity';
 import { OrderStatus } from '../dto/update-order.dto';
 import { PaymentStatus } from 'src/common/enums/payment-status.enum';
 import { PaymentMethod } from 'src/common/enums/payment-method.enum';
+import { OrderType } from 'src/common/enums/order-type.enum';
 
 @Entity('order')
 export class Order {
@@ -51,6 +52,13 @@ paymentStatus!: PaymentStatus;
 
   @Column()
   country!: string;
+
+  @Column({
+  type: 'enum',
+  enum: OrderType,
+  default: OrderType.B2C,
+})
+orderType!: OrderType;
 
   // Price Details
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })

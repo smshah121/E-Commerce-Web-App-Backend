@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { User } from '../../user/entities/user.entity';
 import { ApplicationStatus } from 'src/common/enums/application-status.enum';
+import { BusinessType } from '../../common/enums/business-type.enum';
 
 @Entity()
 export class SellerApplication {
@@ -48,6 +49,13 @@ user!: User;
     default: ApplicationStatus.PENDING,
   })
   status!: ApplicationStatus;
+
+  @Column({
+  type: 'enum',
+  enum: BusinessType,
+  default: BusinessType.RETAILER,
+})
+businessType!: BusinessType;
 
   @Column({
   type: 'text',

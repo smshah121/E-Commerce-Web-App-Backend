@@ -21,6 +21,25 @@ export class Product {
 })
 price!: number;
 
+
+@Column({ default: false })
+isWholesaleAvailable!: boolean;
+
+@Column({
+  type: 'decimal',
+  precision: 10,
+  scale: 2,
+  nullable: true,
+})
+wholesalePrice!: number;
+
+
+
+@Column({ type: 'int', default: 10 })
+minimumOrderQuantity!: number;
+
+
+
   @Column({ nullable: true })
   stock!: number;
 

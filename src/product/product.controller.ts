@@ -69,11 +69,21 @@ getMyProducts(@Req() req: Request) {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SELLER)
-  @Patch(':id')
-  update(@Param('id',  ParseIntPipe) id: number, @Body() dto: UpdateProductDto) {
-    return this.productsService.updateProduct(id, dto);
-  }
+@Roles(UserRole.SELLER)
+@Patch(':id')
+update(
+  @Param('id', ParseIntPipe) id: number,
+  @Body() dto: UpdateProductDto,
+  @Req() req: Request,
+) {
+  const user = req.user as any;
+
+  return this.productsService.updateProduct(
+    id,
+    dto,
+    user.sub,
+  );
+}
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.SELLER)
@@ -89,7 +99,14 @@ getMyProducts(@Req() req: Request) {
     return this.productsService.deleteImage(imageId);
   }
 
-  
+  @UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(UserRole.SELLER)
+@Get('wholesale')
+findWholesaleProducts(@Req() req: Request) {
+  const user = req.user as any;
+
+  return this.productsService.findWholesaleProducts(user.sub);
+}
 
 }
 
