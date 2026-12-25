@@ -57,6 +57,14 @@ getMyProducts(@Req() req: Request) {
   console.log('Current seller ID from token:', user.sub);
   return this.productsService.findBySeller(user.sub);
 }
+ @UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(UserRole.SELLER)
+@Get('wholesale')
+findWholesaleProducts(@Req() req: Request) {
+  const user = req.user as any;
+
+  return this.productsService.findWholesaleProducts(user.sub);
+}
 
   @Get()
   findAll() {
@@ -99,14 +107,7 @@ update(
     return this.productsService.deleteImage(imageId);
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(UserRole.SELLER)
-@Get('wholesale')
-findWholesaleProducts(@Req() req: Request) {
-  const user = req.user as any;
-
-  return this.productsService.findWholesaleProducts(user.sub);
-}
+ 
 
 }
 
