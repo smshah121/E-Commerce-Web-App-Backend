@@ -64,22 +64,37 @@ export class AuthService {
 }
 
 
-  async getProfile(id: number) {
+ async getProfile(id: number) {
   const user = await this.userService.findById(id);
+
   if (!user) {
-  throw new NotFoundException('User not found');
-}
+    throw new NotFoundException('User not found');
+  }
+
+  const application = user.sellerApplication;
 
   return {
     id: user.id,
     name: user.name,
     email: user.email,
     role: user.role,
-    businessType:
-      user.role === UserRole.SELLER &&
-      user.sellerApplication?.status === ApplicationStatus.APPROVED
-        ? user.sellerApplication.businessType
-        : null,
+
+    businessType: application?.businessType ?? null,
+
+    sellerApplication: application
+      ? {
+          id: application.id,
+          storeName: application.storeName,
+          storeDescription: application.storeDescription,
+          businessType: application.businessType,
+          phone: application.phone,
+          address: application.address,
+          logo: application.logo,
+          coverImage: application.coverImage,
+          status: application.status,
+          createdAt: application.createdAt,
+        }
+      : null,
   };
 }
   async register(
