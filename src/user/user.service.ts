@@ -65,7 +65,10 @@ export class UserService {
     return this.userRepository.findOne({where: {email}})
   }
 
-  async findById(id: number): Promise<any>{
-    return this.userRepository.findOne({where: {id}})
-  }
+  async findById(id: number): Promise<any> {
+  return this.userRepository.findOne({
+    where: { id },
+    relations: ['sellerApplication'],
+  });
+}
 }

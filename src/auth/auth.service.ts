@@ -1,10 +1,11 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from 'src/user/user.service';
 import * as bcrypt from 'bcrypt';
 import { CreateUserDto } from 'src/user/dto/create-user.dto';
 import { User } from 'src/user/entities/user.entity';
 import { UserRole } from 'src/common/enums/user-role.enum';
+import { ApplicationStatus } from 'src/common/enums/application-status.enum';
 
 @Injectable()
 export class AuthService {
@@ -63,10 +64,24 @@ export class AuthService {
 }
 
 
-  async getProfile(id: number): Promise<User> {
-    const user = await this.userService.findById(id);
-    return user;
-  }
+  async getProfile(id: number) {
+  const user = await this.userService.findById(id);
+  if (!user) {
+  throw new NotFoundException('User not found');
+}
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    businessType:
+      user.role === UserRole.SELLER &&
+      user.sellerApplication?.status === ApplicationStatus.APPROVED
+        ? user.sellerApplication.businessType
+        : null,
+  };
+}
   async register(
     createUserDto: CreateUserDto,
   ): Promise<{ access_token: string; id: number; role: string }> {
