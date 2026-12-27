@@ -2,6 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'ty
 import { User } from 'src/user/entities/user.entity';
 import { ProductImage } from 'src/product-image/entities/product-image.entity';
 import { OrderItem } from 'src/order-item/entities/order-item.entity';
+import { ProductCategory } from 'src/common/enums/product-category.enum';
 
 @Entity()
 export class Product {
@@ -42,6 +43,13 @@ minimumOrderQuantity!: number;
 
   @Column({ nullable: true })
   stock!: number;
+
+  @Column({
+  type: 'enum',
+  enum: ProductCategory,
+  default: ProductCategory.OTHER,
+})
+category!: ProductCategory;
 
   @ManyToOne(() => User, user => user.products, { onDelete: 'SET NULL', eager: true })
   seller!: User;

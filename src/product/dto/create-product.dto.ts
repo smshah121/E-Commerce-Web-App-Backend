@@ -1,4 +1,5 @@
-import { IsBoolean, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsBoolean, IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { ProductCategory } from 'src/common/enums/product-category.enum';
 
 export class CreateProductDto {
   @IsNotEmpty()
@@ -8,6 +9,9 @@ export class CreateProductDto {
   @IsNotEmpty()
   @IsString()
   description!: string;
+
+  @IsEnum(ProductCategory)
+category!: ProductCategory;
 
   @IsNumber()
   price!: number;
